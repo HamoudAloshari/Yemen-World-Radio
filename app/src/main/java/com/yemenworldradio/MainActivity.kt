@@ -117,7 +117,7 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
                             onClick = {
                                 page = item; drawer = false
                                 when(item) {
-                                    "تواصل مع المطور" -> context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:developer@yemenworldradio.app")).apply { putExtra(Intent.EXTRA_SUBJECT, "راديو اليمن والعالم") })
+                                    "تواصل مع المطور" -> context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply { putExtra(Intent.EXTRA_SUBJECT, "راديو اليمن والعالم") })
                                     "تقييم التطبيق" -> try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}"))) } catch (_: Exception) { infoDialog = "سيظهر رابط التقييم بعد نشر التطبيق على متجر Google Play." }
                                     "سياسة الخصوصية" -> infoDialog = "لا ينشئ التطبيق حساباً ولا يطلب بيانات شخصية. يتصل بالإنترنت لجلب قائمة المحطات وتشغيل البث. قد تستخدم الإعلانات مستقبلاً خدمات Google وفق سياسة الخصوصية المعلنة."
                                     "عن التطبيق" -> infoDialog = "راديو اليمن والعالم\nتطبيق للاستماع إلى المحطات الإذاعية عبر الإنترنت. بعض المحطات قد تتوقف أو تغيّر روابط البث."
