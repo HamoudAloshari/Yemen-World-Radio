@@ -243,12 +243,20 @@ private fun arabicStationName(name: String): String {
         "ibb" to "إذاعة إب", "hodeidah" to "إذاعة الحديدة", "al hudaydah" to "إذاعة الحديدة"
     )
     known.firstOrNull { lower.contains(it.first) }?.let { return it.second }
-    return n
+    return transliterateArabic(n)
+}
+
+private fun transliterateArabic(value: String): String {
+    val pairs = listOf("sh" to "ش", "ch" to "تش", "th" to "ث", "kh" to "خ", "gh" to "غ", "ph" to "ف", "oo" to "و", "ee" to "ي", "aa" to "ا")
+    var result = value.lowercase()
+    pairs.forEach { result = result.replace(it.first, it.second) }
+    val chars = mapOf('a' to "ا", 'b' to "ب", 'c' to "ك", 'd' to "د", 'e' to "ي", 'f' to "ف", 'g' to "ج", 'h' to "ه", 'i' to "ي", 'j' to "ج", 'k' to "ك", 'l' to "ل", 'm' to "م", 'n' to "ن", 'o' to "و", 'p' to "ب", 'q' to "ق", 'r' to "ر", 's' to "س", 't' to "ت", 'u' to "و", 'v' to "ف", 'w' to "و", 'x' to "كس", 'y' to "ي", 'z' to "ز", ' ' to " ", '-' to " ", '&' to " و ")
+    return result.map { chars[it] ?: if (it.isDigit()) it.toString() else "" }.joinToString("").trim().ifBlank { value }
 }
 
 private fun fetchStations(category: String): List<Station> {
     val params = when (category) { "اليمن" -> "&countrycode=YE"; "عربي" -> "&language=arabic"; else -> "" }
-    val endpoint = "https://de1.api.radio-browser.info/json/stations/search?hidebroken=true&limit=100&order=clickcount&reverse=true$params"
+    val endpoint = "https://de1.api.radio-browser.info/json/stations/search?hidebroken=true&limit=1000&order=clickcount&reverse=true$params"
     val connection = (URL(endpoint).openConnection() as HttpURLConnection).apply {
         requestMethod = "GET"; connectTimeout = 12000; readTimeout = 15000
         setRequestProperty("User-Agent", "Yemen-World-Radio/1.0"); setRequestProperty("Accept", "application/json")
@@ -262,7 +270,10 @@ private fun fetchStations(category: String): List<Station> {
                 val stream = item.optString("url_resolved").ifBlank { item.optString("url") }.trim()
                 if (original.isBlank() || !(stream.startsWith("http://") || stream.startsWith("https://"))) continue
                 val country = item.optString("country")
-                add(Station(if (category == "اليمن") arabicStationName(original) else original, country, item.optString("tags").replace(",", " • ").take(90), stream))
+                val arabic = arabicStationName(original)
+                val primary = if (category == "العالم") original else arabic
+                val secondary = if (category == "العالم") arabic else original
+                add(Station(primary, secondary, country, item.optString("tags").replace(",", " • ").take(90), stream))
             }
         }.distinctBy { it.streamUrl }
     } finally { connection.disconnect() }
