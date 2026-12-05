@@ -71,6 +71,8 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
     var loadError by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
     var drawer by remember { mutableStateOf(false) }
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    LaunchedEffect(drawer) { if (drawer) drawerState.open() else drawerState.close() }
     var page by remember { mutableStateOf("الرئيسية") }
     var infoDialog by remember { mutableStateOf<String?>(null) }
 
@@ -101,7 +103,7 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
         onBackground = white, onSurface = white, surfaceVariant = Color(0xFF242A2D)
     )) {
         ModalNavigationDrawer(
-            drawerState = rememberDrawerState(if (drawer) DrawerValue.Open else DrawerValue.Closed),
+            drawerState = drawerState,
             drawerContent = {
                 ModalDrawerSheet(drawerContainerColor = panel, drawerContentColor = white) {
                     Spacer(Modifier.height(26.dp))
