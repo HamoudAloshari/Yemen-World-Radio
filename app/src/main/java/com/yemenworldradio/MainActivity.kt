@@ -91,7 +91,7 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
     }
 
     val filtered = stations.filter {
-        it.name.contains(query, true) || it.country.contains(query, true) || it.tags.contains(query, true)
+        it.name.contains(query, true) || it.secondaryName.contains(query, true) || it.country.contains(query, true) || it.tags.contains(query, true)
     }
     val bg = Color(0xFF090B0C)
     val panel = Color(0xFF15191B)
