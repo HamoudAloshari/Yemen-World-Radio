@@ -230,7 +230,7 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
         if (infoDialog != null) AlertDialog(
             onDismissRequest = { infoDialog = null },
             title = { Text(page, color = white) },
-            text = { Text(infoDialog!!, Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), color = muted) },
+            text = { Text(infoDialog!!.replace("\\n", "\n"), Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), color = muted) },
             confirmButton = { TextButton(onClick = { infoDialog = null }) { Text("حسناً", color = Color(0xFF28C7B7)) } },
             containerColor = panel
         )
