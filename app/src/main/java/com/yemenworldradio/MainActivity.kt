@@ -93,14 +93,14 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
     val filtered = stations.filter {
         it.name.contains(query, true) || it.secondaryName.contains(query, true) || it.country.contains(query, true) || it.tags.contains(query, true)
     }
-    val bg = Color(0xFF090B0C)
-    val panel = Color(0xFF15191B)
+    val bg = Color(0xFF071827)
+    val panel = Color(0xFF102B3D)
     val white = Color(0xFFF5F5F5)
-    val muted = Color(0xFFADB4B7)
+    val muted = Color(0xFFA9C2CC)
 
     MaterialTheme(colorScheme = darkColorScheme(
-        primary = Color(0xFFE0B15B), onPrimary = Color(0xFF15110A),
-        secondary = Color(0xFFC99443), background = bg, surface = panel,
+        primary = Color(0xFF28C7B7), onPrimary = Color(0xFF15110A),
+        secondary = Color(0xFF168F94), background = bg, surface = panel,
         onBackground = white, onSurface = white, surfaceVariant = Color(0xFF242A2D)
     )) {
         ModalNavigationDrawer(
@@ -110,7 +110,7 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
                     Spacer(Modifier.height(26.dp))
                     Text("راديو اليمن والعالم", Modifier.padding(horizontal = 20.dp), fontSize = 22.sp, fontWeight = FontWeight.Black)
                     Text("YEMEN WORLD RADIO", Modifier.padding(start = 20.dp, top = 4.dp, bottom = 22.dp), color = muted, fontSize = 10.sp, letterSpacing = 2.sp)
-                    HorizontalDivider(color = Color(0xFF303639))
+                    HorizontalDivider(color = Color(0xFF294654))
                     listOf("الرئيسية", "تواصل مع المطور", "تقييم التطبيق", "سياسة الخصوصية", "عن التطبيق").forEach { item ->
                         NavigationDrawerItem(
                             label = { Text(item, fontWeight = FontWeight.SemiBold) },
@@ -126,7 +126,7 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
                             },
                             icon = { Icon(when(item) { "تواصل مع المطور" -> Icons.Default.Email; "تقييم التطبيق" -> Icons.Default.Star; "سياسة الخصوصية" -> Icons.Default.Policy; "عن التطبيق" -> Icons.Default.Info; else -> Icons.Default.Home }, null) },
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
-                            colors = NavigationDrawerItemDefaults.colors(selectedContainerColor = Color(0xFF34302A), selectedTextColor = Color(0xFFE0B15B), selectedIconColor = Color(0xFFE0B15B))
+                            colors = NavigationDrawerItemDefaults.colors(selectedContainerColor = Color(0xFF19434B), selectedTextColor = Color(0xFF28C7B7), selectedIconColor = Color(0xFF28C7B7))
                         )
                     }
                     Spacer(Modifier.weight(1f))
@@ -138,16 +138,16 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
                 TopAppBar(
                     title = { Column { Text("راديو اليمن والعالم", fontWeight = FontWeight.Black, fontSize = 20.sp); Text("صوتك معك أينما كنت", color = muted, fontSize = 11.sp) } },
                     navigationIcon = { IconButton(onClick = { scope.launch { drawerState.open() } }) { Icon(Icons.Default.Menu, "القائمة", tint = white) } },
-                    actions = { IconButton(onClick = { reload++ }) { Icon(Icons.Default.Refresh, "تحديث", tint = Color(0xFFE0B15B)) } },
+                    actions = { IconButton(onClick = { reload++ }) { Icon(Icons.Default.Refresh, "تحديث", tint = Color(0xFF28C7B7)) } },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = bg, titleContentColor = white)
                 )
             }) { padding ->
                 Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
                     if (selected != null) {
-                        Surface(color = Color(0xFF29251E), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = Color(0xFF153A49), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
                             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Text(if (playing) "يُبث الآن" else "المحطة المختارة", color = Color(0xFFE0B15B), fontSize = 11.sp)
+                                    Text(if (playing) "يُبث الآن" else "المحطة المختارة", color = Color(0xFF28C7B7), fontSize = 11.sp)
                                     Text(selected.name, color = white, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
                                     if (playbackError) Text("تحقق من اتصال الإنترنت أو جرّب محطة أخرى", color = Color(0xFFFF9B8D), fontSize = 11.sp)
                                 }
@@ -160,19 +160,19 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
                     OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
                         label = { Text("ابحث عن محطة أو بلد") }, leadingIcon = { Icon(Icons.Default.Search, null) },
                         shape = RoundedCornerShape(14.dp), colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Color(0xFFE0B15B), unfocusedBorderColor = Color(0xFF41484B),
-                            focusedTextColor = white, unfocusedTextColor = white, focusedLabelColor = Color(0xFFE0B15B), unfocusedLabelColor = muted
+                            focusedBorderColor = Color(0xFF28C7B7), unfocusedBorderColor = Color(0xFF3A5B69),
+                            focusedTextColor = white, unfocusedTextColor = white, focusedLabelColor = Color(0xFF28C7B7), unfocusedLabelColor = muted
                         ), cursorBrush = SolidColor(Color.Transparent))
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("اليمن", "عربي", "العالم").forEach { item ->
                             FilterChip(category == item, { category = item }, label = { Text(item) },
-                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFFE0B15B), selectedLabelColor = Color.Black, labelColor = white))
+                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFF28C7B7), selectedLabelColor = Color.Black, labelColor = white))
                         }
                     }
                     Spacer(Modifier.height(8.dp))
                     when {
-                        loading && stations.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Color(0xFFE0B15B)) }
+                        loading && stations.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Color(0xFF28C7B7)) }
                         loadError -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("لا توجد محطات محفوظة. اتصل بالإنترنت لتحميل القائمة.", color = muted)
@@ -184,16 +184,16 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
                             items(filtered, key = { it.streamUrl }) { station ->
                                 Surface(color = panel, shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth()) {
                                     Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Surface(color = Color(0xFF28231B), shape = RoundedCornerShape(12.dp), modifier = Modifier.size(42.dp)) {
-                                            Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Radio, null, tint = Color(0xFFE0B15B)) }
+                                        Surface(color = Color(0xFF173A46), shape = RoundedCornerShape(12.dp), modifier = Modifier.size(42.dp)) {
+                                            Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Radio, null, tint = Color(0xFF28C7B7)) }
                                         }
                                         Spacer(Modifier.width(12.dp))
                                         Column(Modifier.weight(1f)) {
                                             Text(station.name, fontWeight = FontWeight.Bold, color = white, fontSize = 15.sp, maxLines = 2)
-                                            Text(station.secondaryName, color = Color(0xFFE0B15B), fontSize = 11.sp, maxLines = 1)
+                                            Text(station.secondaryName, color = Color(0xFF28C7B7), fontSize = 11.sp, maxLines = 1)
                                             Text(listOf(station.country, station.tags).filter { it.isNotBlank() }.joinToString(" • "), color = muted, fontSize = 10.sp, maxLines = 1)
                                         }
-                                        FilledIconButton(onClick = { onPlay(station) }, colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color(0xFFE0B15B), contentColor = Color.Black)) {
+                                        FilledIconButton(onClick = { onPlay(station) }, colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color(0xFF28C7B7), contentColor = Color.Black)) {
                                             Icon(Icons.Default.PlayArrow, "تشغيل")
                                         }
                                     }
@@ -201,7 +201,7 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
                             }
                         }
                     }
-                    if (loading && stations.isNotEmpty()) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Color(0xFFE0B15B))
+                    if (loading && stations.isNotEmpty()) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Color(0xFF28C7B7))
                 }
             }
         }
@@ -209,7 +209,7 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
             onDismissRequest = { infoDialog = null },
             title = { Text(page, color = white) },
             text = { Text(infoDialog!!, color = muted) },
-            confirmButton = { TextButton(onClick = { infoDialog = null }) { Text("حسناً", color = Color(0xFFE0B15B)) } },
+            confirmButton = { TextButton(onClick = { infoDialog = null }) { Text("حسناً", color = Color(0xFF28C7B7)) } },
             containerColor = panel
         )
     }
