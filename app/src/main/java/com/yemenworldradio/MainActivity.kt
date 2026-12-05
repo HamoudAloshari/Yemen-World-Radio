@@ -7,6 +7,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -20,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -159,12 +162,29 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
                         }
                         Spacer(Modifier.height(12.dp))
                     }
-                    OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
-                        label = { Text("ابحث عن محطة أو بلد") }, leadingIcon = { Icon(Icons.Default.Search, null) },
-                        shape = RoundedCornerShape(14.dp), colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Color(0xFF28C7B7), unfocusedBorderColor = Color(0xFF3A5B69),
-                            focusedTextColor = white, unfocusedTextColor = white, focusedLabelColor = Color(0xFF28C7B7), unfocusedLabelColor = muted
-                        ), cursorBrush = SolidColor(Color.Transparent))
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        color = panel,
+                        border = BorderStroke(1.dp, Color(0xFF3A5B69))
+                    ) {
+                        Row(Modifier.padding(horizontal = 14.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Search, null, tint = Color(0xFF28C7B7))
+                            Spacer(Modifier.width(10.dp))
+                            Box(Modifier.weight(1f)) {
+                                if (query.isEmpty()) Text("ابحث بالعربية أو الإنجليزية", color = muted, fontSize = 14.sp)
+                                BasicTextField(
+                                    value = query,
+                                    onValueChange = { query = it },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                    textStyle = TextStyle(color = white, fontSize = 14.sp),
+                                    cursorBrush = SolidColor(Color.Transparent)
+                                )
+                            }
+                            if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Default.Close, "مسح البحث", tint = muted) }
+                        }
+                    }
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("اليمن", "عربي", "العالم").forEach { item ->
