@@ -17,6 +17,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -31,7 +33,7 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-private data class Station(val name: String, val country: String, val tags: String, val streamUrl: String)
+private data class Station(val name: String, val secondaryName: String, val country: String, val tags: String, val streamUrl: String)
 
 class MainActivity : ComponentActivity() {
     private lateinit var player: ExoPlayer
@@ -70,9 +72,8 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
     var loading by remember { mutableStateOf(false) }
     var loadError by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
-    var drawer by remember { mutableStateOf(false) }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
-    LaunchedEffect(drawer) { if (drawer) drawerState.open() else drawerState.close() }
+    val scope = rememberCoroutineScope()
     var page by remember { mutableStateOf("الرئيسية") }
     var infoDialog by remember { mutableStateOf<String?>(null) }
 
@@ -115,7 +116,7 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
                             label = { Text(item, fontWeight = FontWeight.SemiBold) },
                             selected = page == item,
                             onClick = {
-                                page = item; drawer = false
+                                page = item; scope.launch { drawerState.close() }
                                 when(item) {
                                     "تواصل مع المطور" -> context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply { putExtra(Intent.EXTRA_SUBJECT, "راديو اليمن والعالم") })
                                     "تقييم التطبيق" -> try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}"))) } catch (_: Exception) { infoDialog = "سيظهر رابط التقييم بعد نشر التطبيق على متجر Google Play." }
@@ -136,7 +137,7 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
             Scaffold(containerColor = bg, topBar = {
                 TopAppBar(
                     title = { Column { Text("راديو اليمن والعالم", fontWeight = FontWeight.Black, fontSize = 20.sp); Text("صوتك معك أينما كنت", color = muted, fontSize = 11.sp) } },
-                    navigationIcon = { IconButton(onClick = { drawer = true }) { Icon(Icons.Default.Menu, "القائمة", tint = white) } },
+                    navigationIcon = { IconButton(onClick = { scope.launch { drawerState.open() } }) { Icon(Icons.Default.Menu, "القائمة", tint = white) } },
                     actions = { IconButton(onClick = { reload++ }) { Icon(Icons.Default.Refresh, "تحديث", tint = Color(0xFFE0B15B)) } },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = bg, titleContentColor = white)
                 )
