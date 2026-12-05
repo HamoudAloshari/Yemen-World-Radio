@@ -9,6 +9,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -208,7 +210,7 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
         if (infoDialog != null) AlertDialog(
             onDismissRequest = { infoDialog = null },
             title = { Text(page, color = white) },
-            text = { Text(infoDialog!!, color = muted) },
+            text = { Text(infoDialog!!, Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), color = muted) },
             confirmButton = { TextButton(onClick = { infoDialog = null }) { Text("حسناً", color = Color(0xFF28C7B7)) } },
             containerColor = panel
         )
