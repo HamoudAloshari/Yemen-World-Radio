@@ -162,7 +162,7 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
                         shape = RoundedCornerShape(14.dp), colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = Color(0xFFE0B15B), unfocusedBorderColor = Color(0xFF41484B),
                             focusedTextColor = white, unfocusedTextColor = white, focusedLabelColor = Color(0xFFE0B15B), unfocusedLabelColor = muted
-                        ))
+                        ), cursorBrush = SolidColor(Color.Transparent))
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("اليمن", "عربي", "العالم").forEach { item ->
@@ -190,6 +190,7 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
                                         Spacer(Modifier.width(12.dp))
                                         Column(Modifier.weight(1f)) {
                                             Text(station.name, fontWeight = FontWeight.Bold, color = white, fontSize = 15.sp, maxLines = 2)
+                                            Text(station.secondaryName, color = Color(0xFFE0B15B), fontSize = 11.sp, maxLines = 1)
                                             Text(listOf(station.country, station.tags).filter { it.isNotBlank() }.joinToString(" • "), color = muted, fontSize = 10.sp, maxLines = 1)
                                         }
                                         FilledIconButton(onClick = { onPlay(station) }, colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color(0xFFE0B15B), contentColor = Color.Black)) {
@@ -220,14 +221,14 @@ private fun loadCachedStations(context: Context): List<Station> {
         val arr = JSONArray(raw)
         (0 until arr.length()).mapNotNull { i ->
             val o = arr.optJSONObject(i) ?: return@mapNotNull null
-            Station(o.optString("name"), o.optString("country"), o.optString("tags"), o.optString("url"))
+            Station(o.optString("name"), o.optString("secondary"), o.optString("country"), o.optString("tags"), o.optString("url"))
         }.filter { it.name.isNotBlank() && it.streamUrl.startsWith("http") }
     } catch (_: Exception) { emptyList() }
 }
 
 private fun saveCachedStations(context: Context, stations: List<Station>) {
     val arr = JSONArray()
-    stations.forEach { s -> arr.put(JSONObject().put("name", s.name).put("country", s.country).put("tags", s.tags).put("url", s.streamUrl)) }
+    stations.forEach { s -> arr.put(JSONObject().put("name", s.name).put("secondary", s.secondaryName).put("country", s.country).put("tags", s.tags).put("url", s.streamUrl)) }
     context.getSharedPreferences("radio_cache", Context.MODE_PRIVATE).edit().putString("stations", arr.toString()).apply()
 }
 
