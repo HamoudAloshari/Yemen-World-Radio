@@ -98,14 +98,14 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
     val filtered = stations.filter {
         it.name.contains(query, true) || it.secondaryName.contains(query, true) || it.country.contains(query, true) || it.tags.contains(query, true)
     }
-    val bg = Color(0xFF071827)
-    val panel = Color(0xFF102B3D)
+    val bg = Color(0xFF090B0C)
+    val panel = Color(0xFF15191B)
     val white = Color(0xFFF5F5F5)
-    val muted = Color(0xFFA9C2CC)
+    val muted = Color(0xFFADB4B7)
 
     MaterialTheme(colorScheme = darkColorScheme(
-        primary = Color(0xFF28C7B7), onPrimary = Color(0xFF15110A),
-        secondary = Color(0xFF168F94), background = bg, surface = panel,
+        primary = Color(0xFFE0B15B), onPrimary = Color(0xFF15110A),
+        secondary = Color(0xFFC99443), background = bg, surface = panel,
         onBackground = white, onSurface = white, surfaceVariant = Color(0xFF242A2D)
     )) {
         ModalNavigationDrawer(
@@ -115,7 +115,7 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
                     Spacer(Modifier.height(26.dp))
                     Text("راديو اليمن والعالم", Modifier.padding(horizontal = 20.dp), fontSize = 22.sp, fontWeight = FontWeight.Black)
                     Text("YEMEN WORLD RADIO", Modifier.padding(start = 20.dp, top = 4.dp, bottom = 22.dp), color = muted, fontSize = 10.sp, letterSpacing = 2.sp)
-                    HorizontalDivider(color = Color(0xFF294654))
+                    HorizontalDivider(color = Color(0xFF303639))
                     listOf("الرئيسية", "تواصل مع المطور", "تقييم التطبيق", "سياسة الخصوصية", "عن التطبيق").forEach { item ->
                         NavigationDrawerItem(
                             label = { Text(item, fontWeight = FontWeight.SemiBold) },
@@ -125,13 +125,50 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
                                 when(item) {
                                     "تواصل مع المطور" -> context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply { putExtra(Intent.EXTRA_SUBJECT, "راديو اليمن والعالم") })
                                     "تقييم التطبيق" -> try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}"))) } catch (_: Exception) { infoDialog = "سيظهر رابط التقييم بعد نشر التطبيق على متجر Google Play." }
-                                    "سياسة الخصوصية" -> infoDialog = """سياسة الخصوصية – راديو اليمن والعالم\n\nآخر تحديث: 6 ديسمبر 2026\n\n1. الجهة المسؤولة\nهذا التطبيق يتيح الاستماع إلى محطات إذاعية عبر الإنترنت. بيانات التواصل مع المطور ستضاف عند اعتماد بريد رسمي.\n\n2. البيانات التي يعالجها التطبيق\nلا يطلب التطبيق إنشاء حساب ولا يطلب الاسم أو رقم الهاتف أو الموقع الجغرافي. قد يعالج نظام Android بيانات تقنية لازمة للتشغيل، كما قد تحفظ قائمة المحطات وروابط البث محلياً على جهازك لتسريع فتح التطبيق.\n\n3. الاتصال بالإنترنت ومصادر المحطات\nيتصل التطبيق بخدمة دليل Radio Browser لجلب أسماء المحطات وبياناتها وروابط البث. عند تشغيل محطة، يتصل جهازك بخادم البث التابع لتلك المحطة. تخضع هذه الخدمات لسياسات مشغليها، وقد تسجل عناوين IP وبيانات الاتصال وفق سياساتها. لا نتحكم في محتوى المحطات أو ممارسات خوادمها.\n\n4. الإعلانات وخدمات Google\nقد نضيف Google Mobile Ads (AdMob) لعرض الإعلانات. عند تفعيل الإعلانات، قد تجمع Google أو شركاؤها معرّفات إعلانية أو بيانات الجهاز وعنوان IP ومعلومات التفاعل مع الإعلان وبيانات التشخيص ومعلومات تقريبية عن البلد، وذلك لتقديم الإعلانات وقياسها ومنع الاحتيال، وفق إعدادات جهازك وموافقتك والقوانين المطبقة. لم تُفعّل الإعلانات في هذا الإصدار حتى الآن؛ سيُحدّث هذا البيان عند دمج SDK فعلياً.\n\n5. ملفات تعريف الارتباط والمعرّفات\nقد تستخدم خدمات الأطراف الثالثة تقنيات أو معرّفات مشابهة لأغراض الإعلان والقياس والأمان. لا ينشئ التطبيق حالياً نظام حسابات أو ملفات تعريف خاصة به.\n\n6. مشاركة البيانات\nلا نبيع البيانات الشخصية. قد تنتقل البيانات مباشرة إلى مزودي الخدمات الذين يحتاجهم التطبيق، مثل Radio Browser وخوادم المحطات وGoogle عند تفعيل AdMob، وفق وظائفهم وسياساتهم.\n\n7. الاحتفاظ والحذف\nتُحفظ قائمة المحطات مؤقتاً محلياً ويمكن حذفها بإزالة بيانات التطبيق أو إلغاء تثبيته. مدد الاحتفاظ لدى مزودي البث والإعلانات تخضع لسياساتهم.\n\n8. الأطفال\nالتطبيق ليس موجهاً خصيصاً للأطفال، ولا نطلب عمداً بيانات شخصية منهم. إذا تقرر توجيه التطبيق للأطفال فستُطبق متطلبات Google Play وAdMob الخاصة بالعائلات وموافقة الوالدين قبل الإطلاق.\n\n9. الأمان\nنستخدم الاتصالات المتاحة عبر خدمات الدليل والبث، لكن لا يمكن ضمان أمان أو توفر خوادم الأطراف الثالثة أو استمرار عمل كل محطة.\n\n10. خياراتك\nيمكنك إيقاف الإعلانات المخصصة من إعدادات إعلانات Google أو إعدادات جهازك حيثما كانت متاحة، كما يمكنك منع الاتصال بالإنترنت مع العلم أن البث الحي لن يعمل دون اتصال.\n\n11. التغييرات والتواصل\nقد نحدّث هذه السياسة عند إضافة الإعلانات أو ميزات جديدة. يجب نشر نسخة عامة محدثة من السياسة وإضافة بريد المطور الرسمي قبل نشر التطبيق أو تفعيل الإعلانات.\n\nملاحظة: هذه صيغة إفصاح داخل التطبيق وليست بديلاً عن مراجعة متطلبات Google Play وAdMob والقوانين المحلية قبل النشر.\n"""
+                                    "سياسة الخصوصية" -> infoDialog = """سياسة الخصوصية – راديو اليمن والعالم
+
+آخر تحديث: 6 ديسمبر 2026
+
+1. نطاق السياسة
+توضح هذه السياسة البيانات التي يتعامل معها تطبيق راديو اليمن والعالم عند استخدامه للاستماع إلى المحطات الإذاعية وعرض دليل المحطات.
+
+2. البيانات التي نجمعها
+لا ينشئ التطبيق حساب مستخدم، ولا يطلب الاسم أو رقم الهاتف أو البريد الإلكتروني أو جهات الاتصال أو الموقع الجغرافي. لا نبيع البيانات الشخصية ولا ننشئ ملفًا شخصيًا للمستخدم.
+
+3. دليل المحطات والبث
+يتصل التطبيق بخدمة Radio Browser للحصول على أسماء المحطات وبلدانها وروابط البث. وعند اختيار محطة، يتصل الجهاز بخادم البث الخاص بها. تتلقى هذه الخوادم البيانات التقنية اللازمة لإجراء الاتصال، مثل عنوان IP ونوع الطلب ووقت الاتصال، وفق ممارسات وسياسات مشغليها. نحن لا نملك خوادم المحطات ولا نتحكم في محتواها أو ممارسات الخصوصية لديها.
+
+4. التخزين على الجهاز
+يحفظ التطبيق نسخة محلية من قائمة المحطات وبياناتها الأساسية لتسهيل عرض الدليل عند فتح التطبيق لاحقًا. تبقى هذه البيانات على جهازك، ويمكن حذفها بمسح بيانات التطبيق أو إلغاء تثبيته. حفظ القائمة لا يعني حفظ الصوت؛ تشغيل البث المباشر يحتاج إلى اتصال بالإنترنت، أما استقبال FM فيعتمد على عتاد الهاتف وتطبيق الراديو المتوافق معه.
+
+5. الإعلانات
+لا يتضمن الإصدار الحالي من التطبيق حزمة Google Mobile Ads ولا يعرض إعلانات من خلال AdMob. إذا أضيفت خدمة إعلانية مستقبلًا، فسيتم تحديث هذه السياسة وبيان البيانات التي تعالجها الخدمة قبل تفعيلها.
+
+6. مشاركة البيانات
+لا نبيع بيانات المستخدمين ولا نشارك قاعدة بيانات شخصية لأن التطبيق لا ينشئ قاعدة من هذا النوع. عند استخدام الدليل أو تشغيل محطة، تنتقل طلبات الاتصال مباشرة إلى مزود الدليل أو خادم البث المعني، وتخضع معالجة البيانات لدى تلك الجهات لسياساتها الخاصة.
+
+7. الأذونات
+يستخدم التطبيق إذن الإنترنت لجلب دليل المحطات وتشغيل البث. ويستخدم إذن حالة الشبكة للتحقق من حالة الاتصال. لا يطلب التطبيق إذن الموقع أو الكاميرا أو الميكروفون أو جهات الاتصال.
+
+8. الأطفال
+التطبيق عام وليس مصممًا خصيصًا للأطفال، ولا يطلب منهم تقديم بيانات شخصية. إذا تغير الجمهور المستهدف أو أضيفت خدمات تتطلب موافقات خاصة، فسيتم الالتزام بالمتطلبات القانونية وسياسات المنصات ذات الصلة.
+
+9. أمن المعلومات
+نقتصر على البيانات والاتصالات اللازمة لتقديم وظائف التطبيق. ومع ذلك، لا يمكن ضمان توافر خدمات الدليل أو استمرار بث المحطات أو مستوى الأمان والخصوصية لدى خوادم الجهات الخارجية.
+
+10. خيارات المستخدم
+يمكنك التوقف عن استخدام التطبيق أو منع اتصاله بالإنترنت من إعدادات جهازك. عند منع الإنترنت، قد تتمكن من رؤية قائمة المحطات التي سبق حفظها، لكن البث الإذاعي عبر الإنترنت لن يعمل. ويمكن حذف البيانات المحلية بمسح بيانات التطبيق أو إلغاء تثبيته.
+
+11. التغييرات والتواصل
+قد تُحدّث هذه السياسة عند تغيير وظائف التطبيق أو مزودي خدماته. وتُعد النسخة المنشورة مع التطبيق هي النسخة السارية.
+
+"""
                                     "عن التطبيق" -> infoDialog = "راديو اليمن والعالم\nتطبيق للاستماع إلى المحطات الإذاعية عبر الإنترنت. بعض المحطات قد تتوقف أو تغيّر روابط البث."
                                 }
                             },
                             icon = { Icon(when(item) { "تواصل مع المطور" -> Icons.Default.Email; "تقييم التطبيق" -> Icons.Default.Star; "سياسة الخصوصية" -> Icons.Default.Policy; "عن التطبيق" -> Icons.Default.Info; else -> Icons.Default.Home }, null) },
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
-                            colors = NavigationDrawerItemDefaults.colors(selectedContainerColor = Color(0xFF19434B), selectedTextColor = Color(0xFF28C7B7), selectedIconColor = Color(0xFF28C7B7))
+                            colors = NavigationDrawerItemDefaults.colors(selectedContainerColor = Color(0xFF34302A), selectedTextColor = Color(0xFFE0B15B), selectedIconColor = Color(0xFFE0B15B))
                         )
                     }
                     Spacer(Modifier.weight(1f))
@@ -143,16 +180,16 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
                 TopAppBar(
                     title = { Column { Text("راديو اليمن والعالم", fontWeight = FontWeight.Black, fontSize = 20.sp); Text("صوتك معك أينما كنت", color = muted, fontSize = 11.sp) } },
                     navigationIcon = { IconButton(onClick = { scope.launch { drawerState.open() } }) { Icon(Icons.Default.Menu, "القائمة", tint = white) } },
-                    actions = { IconButton(onClick = { reload++ }) { Icon(Icons.Default.Refresh, "تحديث", tint = Color(0xFF28C7B7)) } },
+                    actions = { IconButton(onClick = { reload++ }) { Icon(Icons.Default.Refresh, "تحديث", tint = Color(0xFFE0B15B)) } },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = bg, titleContentColor = white)
                 )
             }) { padding ->
                 Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
                     if (selected != null) {
-                        Surface(color = Color(0xFF153A49), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = Color(0xFF29251E), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
                             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Text(if (playing) "يُبث الآن" else "المحطة المختارة", color = Color(0xFF28C7B7), fontSize = 11.sp)
+                                    Text(if (playing) "يُبث الآن" else "المحطة المختارة", color = Color(0xFFE0B15B), fontSize = 11.sp)
                                     Text(selected.name, color = white, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
                                     if (playbackError) Text("تحقق من اتصال الإنترنت أو جرّب محطة أخرى", color = Color(0xFFFF9B8D), fontSize = 11.sp)
                                 }
@@ -166,10 +203,10 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
                         color = panel,
-                        border = BorderStroke(1.dp, Color(0xFF3A5B69))
+                        border = BorderStroke(1.dp, Color(0xFF41484B))
                     ) {
                         Row(Modifier.padding(horizontal = 14.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Search, null, tint = Color(0xFF28C7B7))
+                            Icon(Icons.Default.Search, null, tint = Color(0xFFE0B15B))
                             Spacer(Modifier.width(10.dp))
                             Box(Modifier.weight(1f)) {
                                 if (query.isEmpty()) Text("ابحث بالعربية أو الإنجليزية", color = muted, fontSize = 14.sp)
@@ -189,12 +226,12 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("اليمن", "عربي", "العالم").forEach { item ->
                             FilterChip(category == item, { category = item }, label = { Text(item) },
-                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFF28C7B7), selectedLabelColor = Color.Black, labelColor = white))
+                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFFE0B15B), selectedLabelColor = Color.Black, labelColor = white))
                         }
                     }
                     Spacer(Modifier.height(8.dp))
                     when {
-                        loading && stations.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Color(0xFF28C7B7)) }
+                        loading && stations.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Color(0xFFE0B15B)) }
                         loadError -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("لا توجد محطات محفوظة. اتصل بالإنترنت لتحميل القائمة.", color = muted)
@@ -206,16 +243,16 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
                             items(filtered, key = { it.streamUrl }) { station ->
                                 Surface(color = panel, shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth()) {
                                     Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Surface(color = Color(0xFF173A46), shape = RoundedCornerShape(12.dp), modifier = Modifier.size(42.dp)) {
-                                            Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Radio, null, tint = Color(0xFF28C7B7)) }
+                                        Surface(color = Color(0xFF28231B), shape = RoundedCornerShape(12.dp), modifier = Modifier.size(42.dp)) {
+                                            Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Radio, null, tint = Color(0xFFE0B15B)) }
                                         }
                                         Spacer(Modifier.width(12.dp))
                                         Column(Modifier.weight(1f)) {
                                             Text(station.name, fontWeight = FontWeight.Bold, color = white, fontSize = 15.sp, maxLines = 2)
-                                            Text(station.secondaryName, color = Color(0xFF28C7B7), fontSize = 11.sp, maxLines = 1)
+                                            Text(station.secondaryName, color = Color(0xFFE0B15B), fontSize = 11.sp, maxLines = 1)
                                             Text(listOf(station.country, station.tags).filter { it.isNotBlank() }.joinToString(" • "), color = muted, fontSize = 10.sp, maxLines = 1)
                                         }
-                                        FilledIconButton(onClick = { onPlay(station) }, colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color(0xFF28C7B7), contentColor = Color.Black)) {
+                                        FilledIconButton(onClick = { onPlay(station) }, colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color(0xFFE0B15B), contentColor = Color.Black)) {
                                             Icon(Icons.Default.PlayArrow, "تشغيل")
                                         }
                                     }
@@ -223,7 +260,7 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
                             }
                         }
                     }
-                    if (loading && stations.isNotEmpty()) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Color(0xFF28C7B7))
+                    if (loading && stations.isNotEmpty()) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Color(0xFFE0B15B))
                 }
             }
         }
@@ -231,7 +268,7 @@ private fun RadioHome(selected: Station?, playing: Boolean, playbackError: Boole
             onDismissRequest = { infoDialog = null },
             title = { Text(page, color = white) },
             text = { Text(infoDialog!!.replace("\\n", "\n"), Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), color = muted) },
-            confirmButton = { TextButton(onClick = { infoDialog = null }) { Text("حسناً", color = Color(0xFF28C7B7)) } },
+            confirmButton = { TextButton(onClick = { infoDialog = null }) { Text("حسناً", color = Color(0xFFE0B15B)) } },
             containerColor = panel
         )
     }
