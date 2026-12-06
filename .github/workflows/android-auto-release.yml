@@ -32,35 +32,34 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      - name: Restore permanent signing key from the existing signing bundle
+      - name: Restore permanent signing key from repository secrets
         shell: bash
         env:
-          YWR_SIGNING_BUNDLE_BASE64: ${{ secrets.YWR_SIGNING_BUNDLE_BASE64 }}
+          YWR_KEYSTORE_BASE64: ${{ secrets.YWR_KEYSTORE_BASE64 }}
+          YWR_KEY_ALIAS: ${{ secrets.YWR_KEY_ALIAS }}
+          YWR_KEY_PASSWORD: ${{ secrets.YWR_KEY_PASSWORD }}
+          YWR_STORE_PASSWORD: ${{ secrets.YWR_STORE_PASSWORD }}
         run: |
           set -euo pipefail
-          test -n "$YWR_SIGNING_BUNDLE_BASE64" || { echo "::error::Missing YWR_SIGNING_BUNDLE_BASE64 secret"; exit 1; }
+          test -n "$YWR_KEYSTORE_BASE64" || { echo "::error::Missing YWR_KEYSTORE_BASE64 secret"; exit 1; }
+          test -n "$YWR_KEY_ALIAS" || { echo "::error::Missing YWR_KEY_ALIAS secret"; exit 1; }
+          test -n "$YWR_KEY_PASSWORD" || { echo "::error::Missing YWR_KEY_PASSWORD secret"; exit 1; }
+          test -n "$YWR_STORE_PASSWORD" || { echo "::error::Missing YWR_STORE_PASSWORD secret"; exit 1; }
+
           SIGNING_DIR="$RUNNER_TEMP/ywr-signing"
           mkdir -p "$SIGNING_DIR"
-          printf '%s' "$YWR_SIGNING_BUNDLE_BASE64" | tr -d '[:space:]' | base64 --decode > "$SIGNING_DIR/signing-bundle.zip"
-          unzip -q "$SIGNING_DIR/signing-bundle.zip" -d "$SIGNING_DIR"
           KEYSTORE_PATH="$SIGNING_DIR/yemen-world-radio-release.jks"
-          PROPERTIES="$SIGNING_DIR/signing.properties"
+          printf '%s' "$YWR_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_PATH"
           test -s "$KEYSTORE_PATH"
-          test -s "$PROPERTIES"
-          STORE_PASSWORD="$(sed -n 's/^storePassword=//p' "$PROPERTIES")"
-          KEY_ALIAS="$(sed -n 's/^keyAlias=//p' "$PROPERTIES")"
-          KEY_PASSWORD="$(sed -n 's/^keyPassword=//p' "$PROPERTIES")"
-          test -n "$STORE_PASSWORD"
-          test -n "$KEY_ALIAS"
-          test -n "$KEY_PASSWORD"
-          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$YWR_STORE_PASSWORD" -alias "$YWR_KEY_ALIAS" >/dev/null
+
           {
             echo "YWR_KEYSTORE_PATH=$KEYSTORE_PATH"
-            echo "YWR_STORE_PASSWORD=$STORE_PASSWORD"
-            echo "YWR_KEY_ALIAS=$KEY_ALIAS"
-            echo "YWR_KEY_PASSWORD=$KEY_PASSWORD"
+            echo "YWR_KEY_ALIAS=$YWR_KEY_ALIAS"
+            echo "YWR_STORE_PASSWORD=$YWR_STORE_PASSWORD"
+            echo "YWR_KEY_PASSWORD=$YWR_KEY_PASSWORD"
           } >> "$GITHUB_ENV"
-          echo "Permanent signing key and alias validated."
+          echo "Permanent signing keystore and alias validated."
 
       - name: Build release APK and AAB
         run: gradle --no-daemon clean assembleRelease bundleRelease
