@@ -32,7 +32,7 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      - name: Restore permanent signing key from repository secrets
+      - name: Restore and diagnose permanent signing key
         shell: bash
         env:
           YWR_KEYSTORE_BASE64: ${{ secrets.YWR_KEYSTORE_BASE64 }}
@@ -41,17 +41,41 @@ jobs:
           YWR_STORE_PASSWORD: ${{ secrets.YWR_STORE_PASSWORD }}
         run: |
           set -euo pipefail
-          test -n "$YWR_KEYSTORE_BASE64" || { echo "::error::Missing YWR_KEYSTORE_BASE64 secret"; exit 1; }
-          test -n "$YWR_KEY_ALIAS" || { echo "::error::Missing YWR_KEY_ALIAS secret"; exit 1; }
-          test -n "$YWR_KEY_PASSWORD" || { echo "::error::Missing YWR_KEY_PASSWORD secret"; exit 1; }
-          test -n "$YWR_STORE_PASSWORD" || { echo "::error::Missing YWR_STORE_PASSWORD secret"; exit 1; }
+          for name in YWR_KEYSTORE_BASE64 YWR_KEY_ALIAS YWR_KEY_PASSWORD YWR_STORE_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::$name is empty or unavailable to this workflow"
+              exit 1
+            fi
+          done
 
           SIGNING_DIR="$RUNNER_TEMP/ywr-signing"
           mkdir -p "$SIGNING_DIR"
           KEYSTORE_PATH="$SIGNING_DIR/yemen-world-radio-release.jks"
-          printf '%s' "$YWR_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_PATH"
-          test -s "$KEYSTORE_PATH"
-          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$YWR_STORE_PASSWORD" -alias "$YWR_KEY_ALIAS" >/dev/null
+
+          echo "Checking keystore Base64 format..."
+          CLEAN_B64="$(printf '%s' "$YWR_KEYSTORE_BASE64" | tr -d '[:space:]' | tr '_-' '/+')"
+          REMAINDER=$(( ${#CLEAN_B64} % 4 ))
+          if [[ "$REMAINDER" -eq 1 ]]; then
+            echo "::error::YWR_KEYSTORE_BASE64 is not valid Base64 (invalid encoded length). Re-encode the original .jks/.keystore file."
+            exit 1
+          fi
+          if [[ "$REMAINDER" -ne 0 ]]; then
+            CLEAN_B64+="$(printf '=%.0s' $(seq 1 $((4-REMAINDER))))"
+          fi
+          if ! printf '%s' "$CLEAN_B64" | base64 --decode > "$KEYSTORE_PATH"; then
+            echo "::error::Could not decode YWR_KEYSTORE_BASE64. Its value must be Base64 of the binary keystore file, not a password or file path."
+            exit 1
+          fi
+          if [[ ! -s "$KEYSTORE_PATH" ]]; then
+            echo "::error::Decoded keystore is empty. Check the Base64 secret."
+            exit 1
+          fi
+
+          echo "Checking keystore format and alias/password..."
+          if ! keytool -list -keystore "$KEYSTORE_PATH" -storepass "$YWR_STORE_PASSWORD" -alias "$YWR_KEY_ALIAS"; then
+            echo "::error::Keystore decoded, but keytool rejected the store password or alias. Confirm YWR_STORE_PASSWORD and YWR_KEY_ALIAS belong to this exact keystore."
+            exit 1
+          fi
 
           {
             echo "YWR_KEYSTORE_PATH=$KEYSTORE_PATH"
@@ -59,7 +83,7 @@ jobs:
             echo "YWR_STORE_PASSWORD=$YWR_STORE_PASSWORD"
             echo "YWR_KEY_PASSWORD=$YWR_KEY_PASSWORD"
           } >> "$GITHUB_ENV"
-          echo "Permanent signing keystore and alias validated."
+          echo "Permanent signing keystore validated successfully."
 
       - name: Build release APK and AAB
         run: gradle --no-daemon clean assembleRelease bundleRelease
