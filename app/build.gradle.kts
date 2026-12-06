@@ -12,15 +12,27 @@ android {
         applicationId = "com.yemenworldradio"
         minSdk = 23
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.1"
+        versionCode = 4
+        versionName = "1.0.2"
+    }
+
+    signingConfigs {
+        create("release") {
+            val keystorePath = System.getenv("YWR_KEYSTORE_PATH")
+            if (!keystorePath.isNullOrBlank()) {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("YWR_STORE_PASSWORD")
+                keyAlias = System.getenv("YWR_KEY_ALIAS")
+                keyPassword = System.getenv("YWR_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -28,9 +40,7 @@ android {
         }
     }
 
-    // Build one APK containing all supported device ABIs.
-    // No separate ARM64/ARMv7 files are generated.
-
+    // One APK containing the ABIs supplied by the app's native dependencies.
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
