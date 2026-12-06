@@ -32,29 +32,32 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      - name: Create release signing key
+      - name: Restore permanent release signing key from GitHub Secrets
         shell: bash
+        env:
+          YWR_KEYSTORE_BASE64: ${{ secrets.YWR_KEYSTORE_BASE64 }}
+          YWR_STORE_PASSWORD: ${{ secrets.YWR_STORE_PASSWORD }}
+          YWR_KEY_ALIAS: ${{ secrets.YWR_KEY_ALIAS }}
+          YWR_KEY_PASSWORD: ${{ secrets.YWR_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/ywr-signing"
-          STORE_PASS="$(openssl rand -hex 24)"
-          KEY_PASS="$(openssl rand -hex 24)"
-          keytool -genkeypair -v -keystore "$RUNNER_TEMP/ywr-signing/yemen-world-radio.jks" \
-            -storetype JKS -storepass "$STORE_PASS" -keypass "$KEY_PASS" \
-            -alias yemenworldradio -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Yemen World Radio, OU=Android, O=Yemen World Radio, L=Sanaa, ST=Sanaa, C=YE"
+          test -n "$YWR_KEYSTORE_BASE64" || { echo "Missing GitHub Secret: YWR_KEYSTORE_BASE64"; exit 1; }
+          test -n "$YWR_STORE_PASSWORD" || { echo "Missing GitHub Secret: YWR_STORE_PASSWORD"; exit 1; }
+          test -n "$YWR_KEY_ALIAS" || { echo "Missing GitHub Secret: YWR_KEY_ALIAS"; exit 1; }
+          test -n "$YWR_KEY_PASSWORD" || { echo "Missing GitHub Secret: YWR_KEY_PASSWORD"; exit 1; }
+          SIGNING_DIR="$RUNNER_TEMP/ywr-signing"
+          mkdir -p "$SIGNING_DIR"
+          KEYSTORE_PATH="$SIGNING_DIR/yemen-world-radio.jks"
+          printf '%s' "$YWR_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$YWR_STORE_PASSWORD" -alias "$YWR_KEY_ALIAS" >/dev/null
           {
-            echo "YWR_KEYSTORE_PATH=$RUNNER_TEMP/ywr-signing/yemen-world-radio.jks"
-            echo "YWR_STORE_PASSWORD=$STORE_PASS"
-            echo "YWR_KEY_ALIAS=yemenworldradio"
-            echo "YWR_KEY_PASSWORD=$KEY_PASS"
+            echo "YWR_KEYSTORE_PATH=$KEYSTORE_PATH"
+            echo "YWR_STORE_PASSWORD=$YWR_STORE_PASSWORD"
+            echo "YWR_KEY_ALIAS=$YWR_KEY_ALIAS"
+            echo "YWR_KEY_PASSWORD=$YWR_KEY_PASSWORD"
           } >> "$GITHUB_ENV"
-          {
-            echo "YWR_STORE_PASSWORD=$STORE_PASS"
-            echo "YWR_KEY_ALIAS=yemenworldradio"
-            echo "YWR_KEY_PASSWORD=$KEY_PASS"
-          } > "$RUNNER_TEMP/ywr-signing/KEEP-THIS-KEY.txt"
-          echo "$RUNNER_TEMP/ywr-signing" > "$RUNNER_TEMP/ywr-signing-dir.txt"
+          echo "Permanent signing keystore restored and alias validated."
 
       - name: Build release APK and AAB
         run: gradle --no-daemon clean assembleRelease bundleRelease
@@ -75,6 +78,7 @@ jobs:
           grep -q "application-icon" "$RUNNER_TEMP/apk-badging.txt"
           unzip -t "$AAB" >/dev/null
           jarsigner -verify "$AAB" >/dev/null
+          echo "APK and AAB signatures verified."
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
@@ -88,13 +92,4 @@ jobs:
         with:
           name: Yemen-World-Radio-AAB
           path: app/build/outputs/bundle/release/app-release.aab
-          retention-days: 90
-
-      - name: Preserve signing key for future updates
-        uses: actions/upload-artifact@v4
-        with:
-          name: Yemen-World-Radio-Signing-Key-BACKUP
-          path: |
-            ${{ runner.temp }}/ywr-signing/yemen-world-radio.jks
-            ${{ runner.temp }}/ywr-signing/KEEP-THIS-KEY.txt
           retention-days: 90
