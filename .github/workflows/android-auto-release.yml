@@ -50,7 +50,16 @@ jobs:
           KEYSTORE_PATH="$SIGNING_DIR/yemen-world-radio-release.jks"
           printf '%s' "$YWR_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           test -s "$KEYSTORE_PATH"
-          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$YWR_STORE_PASSWORD" -alias "$YWR_KEY_ALIAS" >/dev/null
+          if ! keytool -list -keystore "$KEYSTORE_PATH" -storepass "$YWR_STORE_PASSWORD" >/dev/null 2>"$RUNNER_TEMP/keytool-store.err"; then
+            echo "::error::The keystore file is unreadable or YWR_STORE_PASSWORD is incorrect."
+            cat "$RUNNER_TEMP/keytool-store.err"
+            exit 1
+          fi
+          if ! keytool -list -keystore "$KEYSTORE_PATH" -storepass "$YWR_STORE_PASSWORD" -alias "$YWR_KEY_ALIAS" >/dev/null 2>"$RUNNER_TEMP/keytool-alias.err"; then
+            echo "::error::YWR_KEY_ALIAS was not found in the keystore. Check the alias value."
+            cat "$RUNNER_TEMP/keytool-alias.err"
+            exit 1
+          fi
           {
             echo "YWR_KEYSTORE_PATH=$KEYSTORE_PATH"
             echo "YWR_STORE_PASSWORD=$YWR_STORE_PASSWORD"
