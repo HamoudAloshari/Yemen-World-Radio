@@ -1,0 +1,103 @@
+name: Yemen World Radio - Verified Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle/**'
+      - '.github/workflows/android-auto-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Create release signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ywr-signing"
+          STORE_PASS="$(openssl rand -hex 24)"
+          KEY_PASS="$(openssl rand -hex 24)"
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/ywr-signing/yemen-world-radio.jks" \
+            -storetype JKS -storepass "$STORE_PASS" -keypass "$KEY_PASS" \
+            -alias yemenworldradio -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Yemen World Radio, OU=Android, O=Yemen World Radio, L=Sanaa, ST=Sanaa, C=YE"
+          {
+            echo "YWR_KEYSTORE_PATH=$RUNNER_TEMP/ywr-signing/yemen-world-radio.jks"
+            echo "YWR_STORE_PASSWORD=$STORE_PASS"
+            echo "YWR_KEY_ALIAS=yemenworldradio"
+            echo "YWR_KEY_PASSWORD=$KEY_PASS"
+          } >> "$GITHUB_ENV"
+          {
+            echo "YWR_STORE_PASSWORD=$STORE_PASS"
+            echo "YWR_KEY_ALIAS=yemenworldradio"
+            echo "YWR_KEY_PASSWORD=$KEY_PASS"
+          } > "$RUNNER_TEMP/ywr-signing/KEEP-THIS-KEY.txt"
+          echo "$RUNNER_TEMP/ywr-signing" > "$RUNNER_TEMP/ywr-signing-dir.txt"
+
+      - name: Build release APK and AAB
+        run: gradle --no-daemon clean assembleRelease bundleRelease
+
+      - name: Verify APK signature, package ID, and launcher icon
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=app/build/outputs/apk/release/app-release.apk
+          AAB=app/build/outputs/bundle/release/app-release.aab
+          test -s "$APK"
+          test -s "$AAB"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --verbose "$APK"
+          "$AAPT" dump badging "$APK" | tee "$RUNNER_TEMP/apk-badging.txt"
+          grep -q "package: name='com.yemenworldradio'" "$RUNNER_TEMP/apk-badging.txt"
+          grep -q "application-icon" "$RUNNER_TEMP/apk-badging.txt"
+          unzip -t "$AAB" >/dev/null
+          jarsigner -verify "$AAB" >/dev/null
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yemen-World-Radio-APK
+          path: app/build/outputs/apk/release/app-release.apk
+          retention-days: 90
+
+      - name: Upload Google Play AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yemen-World-Radio-AAB
+          path: app/build/outputs/bundle/release/app-release.aab
+          retention-days: 90
+
+      - name: Preserve signing key for future updates
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yemen-World-Radio-Signing-Key-BACKUP
+          path: |
+            ${{ runner.temp }}/ywr-signing/yemen-world-radio.jks
+            ${{ runner.temp }}/ywr-signing/KEEP-THIS-KEY.txt
+          retention-days: 90
