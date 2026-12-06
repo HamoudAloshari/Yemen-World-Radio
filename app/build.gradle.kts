@@ -12,8 +12,8 @@ android {
         applicationId = "com.yemenworldradio"
         minSdk = 23
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.0.1"
     }
 
     buildTypes {
@@ -28,14 +28,8 @@ android {
         }
     }
 
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include("arm64-v8a", "armeabi-v7a")
-            isUniversalApk = true
-        }
-    }
+    // Build one APK containing all supported device ABIs.
+    // No separate ARM64/ARMv7 files are generated.
 
     buildFeatures { compose = true }
     compileOptions {
