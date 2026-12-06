@@ -64,20 +64,21 @@ jobs:
           printf '%s' "$CLEAN_B64" | base64 --decode > "$DECODED"
           test -s "$DECODED"
 
-          # Accept a raw keystore, a ZIP containing a keystore, or a Base64-encoded Base64 payload.
+          # The GitHub Secret contains the Base64 text of the actual keystore file.
+          # Decode it once. Do not run grep on the binary PKCS12/JKS data: binary
+          # keystores can accidentally look like Base64 text to grep and be corrupted.
           if unzip -t "$DECODED" >/dev/null 2>&1; then
             mkdir -p "$SIGNING_DIR/unpacked"
             unzip -q "$DECODED" -d "$SIGNING_DIR/unpacked"
             FOUND="$(find "$SIGNING_DIR/unpacked" -type f \( -iname '*.jks' -o -iname '*.keystore' -o -iname '*.p12' -o -iname '*.pfx' \) | head -n 1 || true)"
-            if [[ -n "$FOUND" ]]; then cp "$FOUND" "$KEYSTORE_PATH"; fi
-          fi
-
-          if [[ ! -s "$KEYSTORE_PATH" ]]; then
-            if grep -Eq '^[A-Za-z0-9+/=_-]+$' "$DECODED" && [[ $(wc -c < "$DECODED") -gt 100 ]]; then
-              tr -d '[:space:]' < "$DECODED" | tr '_-' '/+' | base64 --decode > "$KEYSTORE_PATH" 2>/dev/null || true
+            if [[ -n "$FOUND" ]]; then
+              cp "$FOUND" "$KEYSTORE_PATH"
             else
-              cp "$DECODED" "$KEYSTORE_PATH"
+              echo "::error::The decoded ZIP contains no JKS/PKCS12 keystore file."
+              exit 1
             fi
+          else
+            cp "$DECODED" "$KEYSTORE_PATH"
           fi
 
           if [[ ! -s "$KEYSTORE_PATH" ]]; then
